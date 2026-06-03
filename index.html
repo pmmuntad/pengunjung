@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buku Tamu PMM UNTAD</title>
+
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com"></script>
+<!-- Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { jakarta: ['Plus Jakarta Sans', 'sans-serif'], syne: ['Syne', 'sans-serif'] },
+        colors: {
+          navy:  { 50:'#eef2ff', 100:'#e0e7ff', 500:'#1e40af', 600:'#1a3c8f', 700:'#1e3a8a', 800:'#1e3464', 900:'#0f1f4a' },
+          gold:  { 300:'#fcd34d', 400:'#fbbf24', 500:'#f59e0b', 600:'#d97706' },
+          teal:  { 400:'#2dd4bf', 500:'#14b8a6' },
+        }
+      }
+    }
+  }
+</script>
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { font-family: 'Plus Jakarta Sans', sans-serif; background: #0a1628; color: #e2e8f0; min-height: 100vh; }
+
+  /* ── Background mesh ── */
+  .bg-mesh {
+    background: radial-gradient(ellipse 80% 50% at 50% -20%, rgba(30,64,175,0.4), transparent),
+                radial-gradient(ellipse 60% 40% at 80% 80%, rgba(20,184,166,0.15), transparent),
+                #0a1628;
+  }
+
+  /* ── Glass card ── */
+  .glass {
+    background: rgba(255,255,255,0.04);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .glass-light {
+    background: rgba(255,255,255,0.06);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+
+  /* ── Input styling ── */
+  .inp {
+    width: 100%;
+    background: rgba(255,255,255,0.05);
+    border: 1.5px solid rgba(255,255,255,0.12);
+    border-radius: 12px;
+    padding: 12px 16px;
+    color: #f1f5f9;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+    outline: none;
+  }
+  .inp:focus { border-color: #3b82f6; background: rgba(59,130,246,0.08); box-shadow: 0 0 0 3px rgba(59,130,246,0.15); }
+  .inp::placeholder { color: rgba(255,255,255,0.3); }
+  .inp option { background: #1e3464; color: #f1f5f9; }
+
+  /* ── Btn primary ── */
+  .btn-primary {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 13px 28px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.25s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 4px 20px rgba(37,99,235,0.4);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(37,99,235,0.5); background: linear-gradient(135deg, #3b82f6, #2563eb); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  /* ── Label ── */
+  label.lbl { display: block; font-size: 0.8rem; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+
+  /* ── Star rating ── */
+  .stars { display: flex; gap: 8px; }
+  .star-btn { font-size: 2rem; cursor: pointer; color: rgba(255,255,255,0.2); transition: all 0.15s; background: none; border: none; padding: 0; }
+  .star-btn:hover, .star-btn.active { color: #fbbf24; transform: scale(1.15); }
+
+  /* ── Status badge ── */
+  .badge-pending  { background: rgba(234,179,8,0.15);  color: #fbbf24; border: 1px solid rgba(234,179,8,0.3);  border-radius: 20px; padding: 3px 10px; font-size: 0.75rem; font-weight: 600; }
+  .badge-selesai  { background: rgba(34,197,94,0.15);  color: #4ade80; border: 1px solid rgba(34,197,94,0.3);  border-radius: 20px; padding: 3px 10px; font-size: 0.75rem; font-weight: 600; }
+
+  /* ── Keperluan badge ── */
+  .badge-kb   { background: rgba(99,102,241,0.15); color: #a5b4fc; border: 1px solid rgba(99,102,241,0.3); }
+  .badge-smp  { background: rgba(20,184,166,0.15); color: #5eead4; border: 1px solid rgba(20,184,166,0.3); }
+  .badge-sg8  { background: rgba(249,115,22,0.15); color: #fdba74; border: 1px solid rgba(249,115,22,0.3); }
+
+  /* ── Modal overlay ── */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(8px); z-index: 9999;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px; opacity: 0; pointer-events: none; transition: opacity 0.3s;
+  }
+  .modal-overlay.show { opacity: 1; pointer-events: all; }
+  .modal-box { transform: scale(0.92) translateY(20px); transition: all 0.3s; }
+  .modal-overlay.show .modal-box { transform: scale(1) translateY(0); }
+
+  /* ── Tab ── */
+  .tab-btn { padding: 10px 22px; border-radius: 10px; font-weight: 600; font-size: 0.875rem; cursor: pointer; transition: all 0.2s; color: #94a3b8; background: transparent; border: none; }
+  .tab-btn.active { background: rgba(37,99,235,0.2); color: #93c5fd; border: 1px solid rgba(59,130,246,0.3); }
+
+  /* ── Table row hover ── */
+  .tbl-row { border-bottom: 1px solid rgba(255,255,255,0.05); transition: background 0.15s; }
+  .tbl-row:hover { background: rgba(255,255,255,0.04); }
+
+  /* ── Stat card ── */
+  .stat-card { position: relative; overflow: hidden; border-radius: 16px; padding: 20px; }
+  .stat-card::before { content: ''; position: absolute; inset: 0; border-radius: 16px; padding: 1px; background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent); -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; }
+
+  /* ── Pulse dot ── */
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+  .dot-live { width:8px; height:8px; border-radius:50%; background:#4ade80; animation: pulse 2s infinite; }
+
+  /* ── Scrollbar ── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: rgba(255,255,255,0.03); }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 3px; }
+
+  /* ── Responsive table ── */
+  @media (max-width: 768px) {
+    .tbl-desktop { display: none; }
+    .tbl-card    { display: block; }
+  }
+  @media (min-width: 769px) {
+    .tbl-desktop { display: table; }
+    .tbl-card    { display: none; }
+  }
+
+  /* ── Animations ── */
+  @keyframes fadeInUp { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
+  .anim-up { animation: fadeInUp 0.5s ease forwards; }
+  .anim-up-d1 { animation-delay: 0.1s; opacity: 0; }
+  .anim-up-d2 { animation-delay: 0.2s; opacity: 0; }
+  .anim-up-d3 { animation-delay: 0.3s; opacity: 0; }
+
+  /* ── Loading spinner ── */
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spinner { width: 20px; height: 20px; border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; }
+
+  /* ── Chart container ── */
+  .chart-wrap { position: relative; height: 220px; }
+</style>
+</head>
+<body class="bg-mesh">
+
+<!-- ══════════════════════════════════════════
+     HEADER
+═══════════════════════════════════════════ -->
+<header class="glass sticky top-0 z-50 px-4 py-3">
+  <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-blue-800 flex items-center justify-center shadow-lg flex-shrink-0">
+        <i class="bi bi-journal-bookmark-fill text-white text-lg"></i>
+      </div>
+      <div>
+        <div class="font-syne font-800 text-white text-base leading-tight">Buku Tamu PMM</div>
+        <div class="text-xs text-blue-300 font-medium">Universitas Tadulako</div>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      
+      <span class="text-xs text-slate-400 hidden sm:inline">Live</span>
+      <button onclick="switchPage('guest')" id="nav-guest"
+        class="tab-btn text-sm active">
+        <i class="bi bi-person-fill me-1"></i>Tamu
+      </button>
+      <button onclick="switchPage('admin')" id="nav-admin"
+        class="tab-btn text-sm">
+        <i class="bi bi-shield-lock-fill me-1"></i>Admin
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════════════
+     HALAMAN TAMU
+═══════════════════════════════════════════ -->
+<div id="page-guest" class="max-w-xl mx-auto px-4 py-8 sm:py-12">
+
+  <!-- Hero -->
+  <div class="text-center mb-8 anim-up">
+    <div class="inline-flex items-center gap-2 glass-light rounded-full px-4 py-2 mb-4 text-xs text-blue-300 font-semibold uppercase tracking-widest">
+      PMM - LPPM UNTAD
+    </div>
+    <h1 class="font-syne text-3xl sm:text-4xl text-white mb-2 leading-tight">Selamat Datang 👋</h1>
+    <p class="text-slate-400 text-sm leading-relaxed">Silakan isi buku tamu sebelum mendapat layanan di kantor PMM Universitas Tadulako.</p>
+  </div>
+
+  <!-- Form Card -->
+  <div class="glass rounded-2xl p-6 sm:p-8 space-y-5 anim-up anim-up-d1">
+
+    <!-- NIM -->
+    <div>
+      <label class="lbl"><i class="bi bi-credit-card me-1"></i>NIM / NIDN / NUPTK / NIP</label>
+      <input id="nim" type="text" class="inp" placeholder="Masukkan nomor identitas..."
+        oninput="this.value=this.value.toUpperCase()" maxlength="30">
+      <p class="text-xs text-slate-500 mt-1 ml-1">Akan otomatis diubah ke HURUF KAPITAL</p>
+    </div>
+
+    <!-- Nama -->
+    <div>
+      <label class="lbl"><i class="bi bi-person me-1"></i>Nama Lengkap</label>
+      <input id="nama" type="text" class="inp" placeholder="Nama lengkap sesuai identitas..."
+        oninput="this.value=this.value.toUpperCase()" maxlength="80">
+    </div>
+
+    <!-- WA -->
+    <div>
+      <label class="lbl"><i class="bi bi-whatsapp me-1"></i>No WhatsApp</label>
+      <div class="relative">
+        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-blue-400 font-bold text-sm">+</span>
+        <input id="wa" type="tel" class="inp" style="padding-left:28px"
+          placeholder="628123456789" maxlength="16"
+          oninput="validateWA(this)">
+      </div>
+      <p id="wa-hint" class="text-xs text-slate-500 mt-1 ml-1">Harus diawali 62 (tanpa tanda +), contoh: 6281234567890</p>
+    </div>
+
+    <!-- Keperluan -->
+    <div>
+      <label class="lbl"><i class="bi bi-list-task me-1"></i>Keperluan</label>
+      <select id="keperluan" class="inp">
+        <option value="">-- Pilih Keperluan --</option>
+        <option value="Kampus Berdampak">🏛️ Kampus Berdampak</option>
+        <option value="SITAMPAN">🌐 SITAMPAN</option>
+        <option value="SIGA-8">📊 SIGA-8</option>
+      </select>
+    </div>
+
+    <!-- Deskripsi -->
+    <div>
+      <label class="lbl"><i class="bi bi-chat-left-text me-1"></i>Deskripsi Keperluan</label>
+      <textarea id="deskripsi" class="inp" rows="4"
+        placeholder="Jelaskan keperluan Anda secara detail agar petugas dapat mempersiapkan layanan dengan baik..."></textarea>
+      <p class="text-xs text-slate-500 mt-1 ml-1">Harap isi dengan jelas dan lengkap</p>
+    </div>
+
+    <!-- Submit -->
+    <button onclick="submitTamu()" id="btn-submit" class="btn-primary w-full justify-center mt-2">
+      <i class="bi bi-send-fill"></i> Kirim & Daftar Antrian
+    </button>
+
+  </div><!-- /form card -->
+
+  <!-- Info -->
+  <div class="mt-6 glass rounded-2xl p-4 anim-up anim-up-d2">
+    <div class="flex items-start gap-3">
+      <div class="w-8 h-8 rounded-lg bg-blue-900/50 flex items-center justify-center flex-shrink-0 mt-0.5">
+        <i class="bi bi-info-circle text-blue-400 text-sm"></i>
+      </div>
+      <div class="text-xs text-slate-400 leading-relaxed">
+        Data Anda akan digunakan hanya untuk keperluan administrasi PMM UNTAD. Setelah submit, Anda akan diminta memberikan rating pelayanan.
+      </div>
+    </div>
+  </div>
+
+</div><!-- /page-guest -->
+
+
+<!-- ══════════════════════════════════════════
+     HALAMAN ADMIN
+═══════════════════════════════════════════ -->
+<div id="page-admin" class="hidden max-w-7xl mx-auto px-4 py-6">
+
+  <!-- Admin Login -->
+  <div id="admin-login" class="max-w-sm mx-auto mt-8">
+    <div class="glass rounded-2xl p-8 text-center">
+      <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-700 to-blue-900 flex items-center justify-center mx-auto mb-4 shadow-xl">
+        <i class="bi bi-shield-lock-fill text-white text-2xl"></i>
+      </div>
+      <h2 class="font-syne text-xl text-white mb-1">Panel Admin</h2>
+      <p class="text-slate-400 text-sm mb-6">Masukkan PIN untuk mengakses dashboard</p>
+      <input id="admin-pin" type="password" class="inp text-center text-xl tracking-widest mb-4"
+        placeholder="••••••" maxlength="6" onkeydown="if(event.key==='Enter')checkPin()">
+      <button onclick="checkPin()" class="btn-primary w-full justify-center">
+        <i class="bi bi-unlock-fill"></i> Masuk
+      </button>
+      <p id="pin-err" class="text-red-400 text-xs mt-3 hidden">PIN salah. Coba lagi.</p>
+      
+    </div>
+  </div>
+
+  <!-- Admin Dashboard -->
+  <div id="admin-dash" class="hidden">
+
+    <!-- Topbar -->
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+      <div>
+        <h2 class="font-syne text-2xl text-white">Dashboard Admin</h2>
+        <p class="text-slate-400 text-sm">PMM Universitas Tadulako · <span id="last-update" class="text-blue-300"></span></p>
+      </div>
+      <button onclick="loadAdmin()" class="btn-primary text-sm py-2.5 px-5">
+        <i class="bi bi-arrow-clockwise"></i> Refresh
+      </button>
+    </div>
+
+    <!-- Period Tabs -->
+    <div class="flex gap-2 mb-6 flex-wrap">
+      <button onclick="setStatPeriod('daily')"   id="sp-daily"   class="tab-btn active">Harian</button>
+      <button onclick="setStatPeriod('weekly')"  id="sp-weekly"  class="tab-btn">Mingguan</button>
+      <button onclick="setStatPeriod('monthly')" id="sp-monthly" class="tab-btn">Bulanan</button>
+      <button onclick="setStatPeriod('yearly')"  id="sp-yearly"  class="tab-btn">Tahunan</button>
+    </div>
+
+    <!-- Stat Cards -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+      <div class="stat-card glass">
+        <div class="text-slate-400 text-xs font-semibold uppercase tracking-wider mb-1"><i class="bi bi-person-lines-fill me-1"></i>Total Tamu</div>
+        <div id="sc-total" class="text-3xl font-syne text-white">—</div>
+        <div id="sc-period" class="text-blue-300 text-xs mt-1">Periode ini</div>
+      </div>
+      <div class="stat-card glass">
+        <div class="text-slate-400 text-xs font-semibold uppercase tracking-wider mb-1"><i class="bi bi-check-circle-fill me-1 text-green-400"></i>Selesai</div>
+        <div id="sc-selesai" class="text-3xl font-syne text-green-400">—</div>
+        <div id="sc-pct" class="text-xs text-slate-400 mt-1">— % dari total</div>
+      </div>
+      <div class="stat-card glass">
+        <div class="text-slate-400 text-xs font-semibold uppercase tracking-wider mb-1"><i class="bi bi-star-fill me-1 text-yellow-400"></i>Rata Rating</div>
+        <div id="sc-rating" class="text-3xl font-syne text-yellow-400">—</div>
+        <div id="sc-rcount" class="text-xs text-slate-400 mt-1">— penilaian</div>
+      </div>
+      <div class="stat-card glass">
+        <div class="text-slate-400 text-xs font-semibold uppercase tracking-wider mb-1"><i class="bi bi-clock-history me-1 text-teal-400"></i>Jam Sibuk</div>
+        <div id="sc-peak" class="text-lg font-syne text-teal-400 leading-tight mt-1">—</div>
+        <div class="text-xs text-slate-400 mt-1">Paling ramai</div>
+      </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+      <div class="glass rounded-2xl p-5">
+        <div class="text-sm font-semibold text-slate-300 mb-3"><i class="bi bi-bar-chart-fill me-2 text-blue-400"></i>Trafik Per Jam</div>
+        <div class="chart-wrap"><canvas id="chart-hour"></canvas></div>
+      </div>
+      <div class="glass rounded-2xl p-5">
+        <div class="text-sm font-semibold text-slate-300 mb-3"><i class="bi bi-pie-chart-fill me-2 text-teal-400"></i>Keperluan</div>
+        <div class="chart-wrap"><canvas id="chart-keperluan"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Filter & Search -->
+    <div class="glass rounded-2xl p-4 mb-4">
+      <div class="flex flex-wrap gap-3 items-center">
+        <div class="flex-1 min-w-[200px] relative">
+          <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+          <input id="search-inp" type="text" class="inp" style="padding-left:36px" placeholder="Cari nama, NIM, keperluan..."
+            oninput="filterTable()">
+        </div>
+        <select id="filter-status" class="inp" style="max-width:160px" onchange="filterTable()">
+          <option value="">Semua Status</option>
+          <option value="Pending">Pending</option>
+          <option value="Selesai">Selesai</option>
+        </select>
+        <select id="filter-keperluan" class="inp" style="max-width:180px" onchange="filterTable()">
+          <option value="">Semua Keperluan</option>
+          <option value="Kampus Berdampak">Kampus Berdampak</option>
+          <option value="SITAMPAN">SITAMPAN</option>
+          <option value="SIGA-8">SIGA-8</option>
+        </select>
+        <div class="text-xs text-slate-400"><span id="result-count">—</span> data</div>
+      </div>
+    </div>
+
+    <!-- Table Desktop -->
+    <div class="glass rounded-2xl overflow-hidden tbl-desktop w-full mb-6">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left text-xs text-slate-400 uppercase tracking-wider" style="background:rgba(255,255,255,0.04)">
+            <th class="px-4 py-3">#</th>
+            <th class="px-4 py-3">Waktu</th>
+            <th class="px-4 py-3">Identitas</th>
+            <th class="px-4 py-3">Keperluan</th>
+            <th class="px-4 py-3">Status</th>
+            <th class="px-4 py-3">Rating</th>
+            <th class="px-4 py-3 text-center">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="tbl-body"></tbody>
+      </table>
+    </div>
+
+    <!-- Card Mobile -->
+    <div id="card-body" class="space-y-3 tbl-card mb-6"></div>
+
+    <div id="empty-state" class="hidden text-center py-16 text-slate-500">
+      <i class="bi bi-inbox text-4xl block mb-3"></i>
+      Belum ada data tamu
+    </div>
+
+  </div><!-- /admin-dash -->
+</div><!-- /page-admin -->
+
+
+<!-- ══════════════════════════════════════════
+     MODAL RATING
+═══════════════════════════════════════════ -->
+<div id="modal-rating" class="modal-overlay">
+  <div class="modal-box glass rounded-3xl p-8 w-full max-w-sm text-center">
+    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-yellow-500 to-orange-500 flex items-center justify-center mx-auto mb-4 shadow-xl">
+      <i class="bi bi-emoji-smile-fill text-white text-3xl"></i>
+    </div>
+    <h2 class="font-syne text-xl text-white mb-1">Terima Kasih! 🎉</h2>
+    <p class="text-slate-400 text-sm mb-2">Data Anda berhasil disimpan.</p>
+    <p class="text-slate-300 text-sm mb-5">Bantu kami dengan memberikan <span class="text-yellow-400 font-semibold">rating pelayanan</span> hari ini.</p>
+
+    <!-- Stars -->
+    <div class="stars justify-center mb-3" id="star-container">
+      <button class="star-btn" onclick="setStar(1)" data-star="1"><i class="bi bi-star-fill"></i></button>
+      <button class="star-btn" onclick="setStar(2)" data-star="2"><i class="bi bi-star-fill"></i></button>
+      <button class="star-btn" onclick="setStar(3)" data-star="3"><i class="bi bi-star-fill"></i></button>
+      <button class="star-btn" onclick="setStar(4)" data-star="4"><i class="bi bi-star-fill"></i></button>
+      <button class="star-btn" onclick="setStar(5)" data-star="5"><i class="bi bi-star-fill"></i></button>
+    </div>
+    <p id="star-label" class="text-xs text-slate-500 mb-4">Pilih bintang di atas</p>
+
+    <textarea id="rating-komentar" class="inp text-sm" rows="2"
+      placeholder="Komentar (opsional)..." style="resize:none"></textarea>
+
+    <div class="flex gap-3 mt-4">
+      <button onclick="skipRating()" class="flex-1 py-2.5 rounded-xl text-slate-400 border border-slate-600 text-sm font-semibold hover:bg-white/5 transition">
+        Lewati
+      </button>
+      <button onclick="submitRating()" id="btn-rating" class="btn-primary flex-1 justify-center py-2.5 text-sm">
+        <i class="bi bi-send-fill"></i> Kirim
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     MODAL DETAIL TAMU
+═══════════════════════════════════════════ -->
+<div id="modal-detail" class="modal-overlay">
+  <div class="modal-box glass rounded-3xl p-6 w-full max-w-md">
+    <div class="flex items-center justify-between mb-5">
+      <h3 class="font-syne text-lg text-white">Detail Tamu</h3>
+      <button onclick="closeModal('modal-detail')" class="w-8 h-8 rounded-lg glass-light flex items-center justify-center text-slate-400 hover:text-white transition">
+        <i class="bi bi-x-lg text-sm"></i>
+      </button>
+    </div>
+    <div id="detail-content" class="space-y-3 text-sm"></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[9999] glass-light rounded-full px-5 py-3 flex items-center gap-2 text-sm font-medium opacity-0 transition-all duration-300 pointer-events-none">
+  <i id="toast-icon" class="bi bi-check-circle-fill text-green-400"></i>
+  <span id="toast-msg"></span>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     SCRIPT
+═══════════════════════════════════════════ -->
+<script>
+// ── CONFIG ──────────────────────────────────────────────────
+// Ganti URL ini setelah deploy Google Apps Script kamu
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyMJBS8HYNs0UlWLqURjPR_aLwA2t5QWoX5t0h4JeBGkV0KB6ZV1f81Py-jKJ9zZkY4Ow/exec';
+const ADMIN_PIN = 'abcde'; // Ganti PIN di sini
+
+// ── STATE ───────────────────────────────────────────────────
+let currentPage   = 'guest';
+let currentId     = null;
+let currentRating = 0;
+let adminData     = [];
+let statPeriod    = 'daily';
+let chartHour     = null;
+let chartKep      = null;
+
+// ── PAGE SWITCH ─────────────────────────────────────────────
+function switchPage(p) {
+  currentPage = p;
+  document.getElementById('page-guest').classList.toggle('hidden', p !== 'guest');
+  document.getElementById('page-admin').classList.toggle('hidden', p !== 'admin');
+  document.getElementById('nav-guest').classList.toggle('active', p === 'guest');
+  document.getElementById('nav-admin').classList.toggle('active', p === 'admin');
+}
+
+// ── VALIDATE WA ─────────────────────────────────────────────
+function validateWA(el) {
+  el.value = el.value.replace(/\D/g, '');
+  const hint = document.getElementById('wa-hint');
+  if (el.value && !el.value.startsWith('62')) {
+    hint.textContent = '⚠️ Nomor harus diawali 62!';
+    hint.classList.add('text-red-400');
+    hint.classList.remove('text-slate-500');
+  } else {
+    hint.textContent = 'Harus diawali 62 (tanpa tanda +), contoh: 6281234567890';
+    hint.classList.remove('text-red-400');
+    hint.classList.add('text-slate-500');
+  }
+}
+
+// ── SUBMIT TAMU ─────────────────────────────────────────────
+async function submitTamu() {
+  const nim       = document.getElementById('nim').value.trim().toUpperCase();
+  const nama      = document.getElementById('nama').value.trim().toUpperCase();
+  const wa        = document.getElementById('wa').value.trim();
+  const keperluan = document.getElementById('keperluan').value;
+  const deskripsi = document.getElementById('deskripsi').value.trim();
+  const btn       = document.getElementById('btn-submit');
+
+  // Validasi sisi klien
+  if (!nim)       { showToast('NIM/NIDN/NUPTK/NIP wajib diisi!', 'error'); return; }
+  if (!nama)      { showToast('Nama lengkap wajib diisi!', 'error'); return; }
+  if (!wa)        { showToast('Nomor WhatsApp wajib diisi!', 'error'); return; }
+  if (!/^62\d{8,13}$/.test(wa)) { showToast('Nomor WA harus diawali 62 dan valid!', 'error'); return; }
+  if (!keperluan) { showToast('Pilih keperluan terlebih dahulu!', 'error'); return; }
+  if (!deskripsi) { showToast('Deskripsi keperluan wajib diisi!', 'error'); return; }
+  if (deskripsi.length < 10) { showToast('Deskripsi terlalu singkat, harap lebih detail!', 'error'); return; }
+
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spinner"></div> Mengirim...';
+
+  try {
+    const res = await callAPI({ action: 'submitTamu', nim, nama, wa, keperluan, deskripsi });
+    if (res.success) {
+      currentId = res.id;
+      resetForm();
+      openModal('modal-rating');
+    } else {
+      showToast(res.message || 'Gagal menyimpan data', 'error');
+    }
+  } catch(e) {
+    showToast('Koneksi gagal. Periksa URL Apps Script!', 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="bi bi-send-fill"></i> Kirim & Daftar Antrian';
+  }
+}
+
+function resetForm() {
+  ['nim','nama','wa','keperluan','deskripsi'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+}
+
+// ── RATING ──────────────────────────────────────────────────
+const starLabels = ['','😞 Sangat Kurang','😕 Kurang','😐 Cukup','😊 Baik','🤩 Sangat Baik!'];
+
+function setStar(n) {
+  currentRating = n;
+  document.querySelectorAll('.star-btn').forEach((btn, i) => {
+    btn.classList.toggle('active', i < n);
+  });
+  document.getElementById('star-label').textContent = starLabels[n] || '';
+}
+
+async function submitRating() {
+  if (!currentRating) { showToast('Pilih bintang terlebih dahulu!', 'error'); return; }
+  const komentar = document.getElementById('rating-komentar').value.trim();
+  const btn = document.getElementById('btn-rating');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spinner"></div>';
+
+  try {
+    await callAPI({ action: 'submitRating', id: currentId, rating: currentRating, komentar });
+    closeModal('modal-rating');
+    showToast('Rating berhasil dikirim! Terima kasih 🙏', 'success');
+  } catch(e) {
+    showToast('Gagal mengirim rating', 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="bi bi-send-fill"></i> Kirim';
+    currentRating = 0;
+    setStar(0);
+    document.getElementById('rating-komentar').value = '';
+  }
+}
+
+function skipRating() {
+  closeModal('modal-rating');
+  showToast('Pendaftaran berhasil! Silakan tunggu giliran Anda.', 'success');
+}
+
+// ── ADMIN PIN ────────────────────────────────────────────────
+function checkPin() {
+  const pin = document.getElementById('admin-pin').value;
+  if (pin === ADMIN_PIN) {
+    document.getElementById('admin-login').classList.add('hidden');
+    document.getElementById('admin-dash').classList.remove('hidden');
+    loadAdmin();
+  } else {
+    document.getElementById('pin-err').classList.remove('hidden');
+    document.getElementById('admin-pin').value = '';
+    setTimeout(() => document.getElementById('pin-err').classList.add('hidden'), 3000);
+  }
+}
+
+// ── LOAD ADMIN ───────────────────────────────────────────────
+async function loadAdmin() {
+  document.getElementById('last-update').textContent = 'Memuat...';
+  try {
+    const [dataRes, statsRes] = await Promise.all([
+      callAPI({ action: 'getAll' }),
+      callAPI({ action: 'getStats' })
+    ]);
+
+    if (dataRes.success) {
+      adminData = dataRes.data;
+      renderTable(adminData);
+    }
+    if (statsRes.success) {
+      renderStats(statsRes.stats);
+      renderCharts(statsRes.stats);
+    }
+
+    const now = new Date();
+    document.getElementById('last-update').textContent =
+      'Update: ' + now.toLocaleTimeString('id-ID', { hour:'2-digit', minute:'2-digit' });
+  } catch(e) {
+    showToast('Gagal memuat data. Periksa koneksi!', 'error');
+  }
+}
+
+// ── STATS PERIOD ─────────────────────────────────────────────
+function setStatPeriod(p) {
+  statPeriod = p;
+  ['daily','weekly','monthly','yearly'].forEach(x => {
+    document.getElementById('sp-' + x).classList.toggle('active', x === p);
+  });
+  // Trigger reload stats
+  callAPI({ action: 'getStats' }).then(r => { if (r.success) renderStats(r.stats); });
+}
+
+function renderStats(s) {
+  const counts = { daily: s.daily, weekly: s.weekly, monthly: s.monthly, yearly: s.yearly };
+  const labels = { daily:'Hari Ini', weekly:'Minggu Ini', monthly:'Bulan Ini', yearly:'Tahun Ini' };
+
+  document.getElementById('sc-total').textContent   = counts[statPeriod] ?? s.total;
+  document.getElementById('sc-period').textContent  = labels[statPeriod] || '';
+  document.getElementById('sc-selesai').textContent = s.selesai;
+  document.getElementById('sc-pct').textContent     = s.pctSelesai + '% dari total';
+  document.getElementById('sc-rating').textContent  = s.avgRating > 0 ? '⭐ ' + s.avgRating : '—';
+  document.getElementById('sc-rcount').textContent  = s.ratingCount + ' penilaian';
+  document.getElementById('sc-peak').textContent    = s.peakHour || '—';
+}
+
+// ── CHARTS ───────────────────────────────────────────────────
+function renderCharts(s) {
+  // Destroy old
+  if (chartHour)  { chartHour.destroy();  chartHour  = null; }
+  if (chartKep)   { chartKep.destroy();   chartKep   = null; }
+
+  const hourLabels = Array.from({length:24}, (_,i) => i + ':00');
+
+  // Hourly Bar
+  const ctxH = document.getElementById('chart-hour').getContext('2d');
+  chartHour = new Chart(ctxH, {
+    type: 'bar',
+    data: {
+      labels: hourLabels,
+      datasets: [{
+        label: 'Kunjungan',
+        data: s.hourCount || Array(24).fill(0),
+        backgroundColor: 'rgba(59,130,246,0.6)',
+        borderColor: '#3b82f6',
+        borderWidth: 1,
+        borderRadius: 4
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: '#64748b', font: { size: 9 } }, grid: { color: 'rgba(255,255,255,0.04)' } },
+        y: { ticks: { color: '#64748b', stepSize: 1 }, grid: { color: 'rgba(255,255,255,0.06)' }, beginAtZero: true }
+      }
+    }
+  });
+
+  // Keperluan Doughnut
+  const kepData = s.keperluan || {};
+  const kepKeys = Object.keys(kepData);
+  const ctxK = document.getElementById('chart-keperluan').getContext('2d');
+  chartKep = new Chart(ctxK, {
+    type: 'doughnut',
+    data: {
+      labels: kepKeys.length ? kepKeys : ['Belum ada data'],
+      datasets: [{
+        data: kepKeys.length ? kepKeys.map(k => kepData[k]) : [1],
+        backgroundColor: ['rgba(99,102,241,0.7)','rgba(20,184,166,0.7)','rgba(249,115,22,0.7)','rgba(234,179,8,0.7)'],
+        borderColor: ['#6366f1','#14b8a6','#f97316','#eab308'],
+        borderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      cutout: '65%',
+      plugins: {
+        legend: { position: 'right', labels: { color: '#94a3b8', font: { size: 11 }, padding: 12 } }
+      }
+    }
+  });
+}
+
+// ── RENDER TABLE ─────────────────────────────────────────────
+function renderTable(data) {
+  const tbody     = document.getElementById('tbl-body');
+  const cardBody  = document.getElementById('card-body');
+  const empty     = document.getElementById('empty-state');
+  const rcnt      = document.getElementById('result-count');
+
+  tbody.innerHTML    = '';
+  cardBody.innerHTML = '';
+  rcnt.textContent   = data.length;
+  empty.classList.toggle('hidden', data.length > 0);
+
+  data.forEach((d, i) => {
+    const kepClass = d.keperluan === 'Kampus Berdampak' ? 'badge-kb' :
+                     d.keperluan === 'SITAMPAN' ? 'badge-smp' : 'badge-sg8';
+    const stars = d.rating ? '⭐'.repeat(Number(d.rating)) : '—';
+
+    // ── Desktop Row ──
+    const tr = document.createElement('tr');
+    tr.className = 'tbl-row';
+    tr.innerHTML = `
+      <td class="px-4 py-3 text-slate-500 text-xs">${i+1}</td>
+      <td class="px-4 py-3 text-xs text-slate-400">${d.timestamp}</td>
+      <td class="px-4 py-3">
+        <div class="font-semibold text-white text-sm">${esc(d.nama)}</div>
+        <div class="text-slate-500 text-xs font-mono">${esc(d.nim)}</div>
+      </td>
+      <td class="px-4 py-3">
+        <span class="rounded-full px-2.5 py-1 text-xs font-semibold ${kepClass}" style="border-radius:20px;padding:3px 10px">${esc(d.keperluan)}</span>
+      </td>
+      <td class="px-4 py-3">
+        <span class="${d.status === 'Selesai' ? 'badge-selesai' : 'badge-pending'}">${d.status}</span>
+      </td>
+      <td class="px-4 py-3 text-sm">${stars}</td>
+      <td class="px-4 py-3">
+        <div class="flex items-center gap-2 justify-center">
+          <button onclick="showDetail(${i})" class="w-7 h-7 rounded-lg glass-light flex items-center justify-center text-blue-400 hover:text-blue-300 transition text-xs" title="Detail">
+            <i class="bi bi-eye-fill"></i>
+          </button>
+          <a href="https://wa.me/${d.wa}" target="_blank" class="w-7 h-7 rounded-lg glass-light flex items-center justify-center text-green-400 hover:text-green-300 transition text-xs" title="WhatsApp">
+            <i class="bi bi-whatsapp"></i>
+          </a>
+          <button onclick="toggleStatus('${d.id}', '${d.status}')" class="w-7 h-7 rounded-lg flex items-center justify-center text-xs transition ${d.status==='Selesai' ? 'bg-yellow-900/30 text-yellow-400 hover:bg-yellow-900/50' : 'bg-green-900/30 text-green-400 hover:bg-green-900/50'}" title="${d.status==='Selesai'?'Set Pending':'Set Selesai'}">
+            <i class="bi bi-${d.status==='Selesai'?'arrow-counterclockwise':'check-lg'}"></i>
+          </button>
+        </div>
+      </td>
+    `;
+    tbody.appendChild(tr);
+
+    // ── Mobile Card ──
+    const card = document.createElement('div');
+    card.className = 'glass rounded-xl p-4';
+    card.innerHTML = `
+      <div class="flex items-start justify-between gap-2 mb-3">
+        <div>
+          <div class="font-semibold text-white text-sm">${esc(d.nama)}</div>
+          <div class="text-slate-500 text-xs font-mono">${esc(d.nim)}</div>
+          <div class="text-slate-500 text-xs mt-0.5">${d.timestamp}</div>
+        </div>
+        <span class="${d.status === 'Selesai' ? 'badge-selesai' : 'badge-pending'}">${d.status}</span>
+      </div>
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="rounded-full px-2.5 py-1 text-xs font-semibold ${kepClass}" style="border-radius:20px;padding:3px 10px">${esc(d.keperluan)}</span>
+        ${d.rating ? `<span class="text-xs text-yellow-400">${stars}</span>` : ''}
+      </div>
+      <p class="text-slate-400 text-xs mb-3 leading-relaxed line-clamp-2">${esc(d.deskripsi)}</p>
+      <div class="flex gap-2">
+        <button onclick="showDetail(${i})" class="flex-1 py-2 rounded-lg glass-light text-xs text-blue-400 font-semibold flex items-center justify-center gap-1">
+          <i class="bi bi-eye-fill"></i> Detail
+        </button>
+        <a href="https://wa.me/${d.wa}" target="_blank" class="flex-1 py-2 rounded-lg glass-light text-xs text-green-400 font-semibold flex items-center justify-center gap-1">
+          <i class="bi bi-whatsapp"></i> WA
+        </a>
+        <button onclick="toggleStatus('${d.id}', '${d.status}')" class="flex-1 py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1 ${d.status==='Selesai' ? 'bg-yellow-900/30 text-yellow-400' : 'bg-green-900/30 text-green-400'}">
+          <i class="bi bi-${d.status==='Selesai'?'arrow-counterclockwise':'check-lg'}"></i>
+          ${d.status==='Selesai'?'Pending':'Selesai'}
+        </button>
+      </div>
+    `;
+    cardBody.appendChild(card);
+  });
+}
+
+function filterTable() {
+  const q   = document.getElementById('search-inp').value.toLowerCase();
+  const st  = document.getElementById('filter-status').value;
+  const kep = document.getElementById('filter-keperluan').value;
+
+  const filtered = adminData.filter(d => {
+    const matchQ  = !q || [d.nama,d.nim,d.keperluan,d.deskripsi].some(v => v.toLowerCase().includes(q));
+    const matchSt = !st  || d.status === st;
+    const matchK  = !kep || d.keperluan === kep;
+    return matchQ && matchSt && matchK;
+  });
+
+  renderTable(filtered);
+}
+
+// ── TOGGLE STATUS ────────────────────────────────────────────
+async function toggleStatus(id, current) {
+  const newStatus = current === 'Selesai' ? 'Pending' : 'Selesai';
+  try {
+    const res = await callAPI({ action: 'updateStatus', id, status: newStatus });
+    if (res.success) {
+      showToast(`Status diubah ke ${newStatus}`, 'success');
+      loadAdmin();
+    }
+  } catch(e) {
+    showToast('Gagal mengubah status', 'error');
+  }
+}
+
+// ── SHOW DETAIL ──────────────────────────────────────────────
+function showDetail(i) {
+  const d    = adminData[i];
+  const cont = document.getElementById('detail-content');
+  const stars = d.rating ? '⭐'.repeat(Number(d.rating)) + ` (${d.rating}/5)` : 'Belum dinilai';
+
+  cont.innerHTML = `
+    <div class="space-y-2">
+      ${row('bi-credit-card','ID',d.id,'font-mono text-xs')}
+      ${row('bi-calendar3','Waktu',d.timestamp)}
+      ${row('bi-person','Nama',d.nama,'font-semibold')}
+      ${row('bi-123','NIM/Identitas',d.nim,'font-mono')}
+      ${row('bi-whatsapp','WhatsApp','<a href="https://wa.me/'+d.wa+'" target="_blank" class="text-green-400 hover:underline">'+d.wa+'</a>')}
+      ${row('bi-list-task','Keperluan',d.keperluan)}
+      ${row('bi-chat-left-text','Deskripsi',esc(d.deskripsi),'whitespace-pre-wrap')}
+      ${row('bi-patch-check','Status','<span class="'+(d.status==='Selesai'?'badge-selesai':'badge-pending')+'">'+d.status+'</span>')}
+      ${row('bi-star-fill','Rating',stars)}
+      ${d.komentar ? row('bi-chat-quote','Komentar Rating',esc(d.komentar)) : ''}
+    </div>
+  `;
+  openModal('modal-detail');
+}
+
+function row(icon, label, val, cls='') {
+  return `<div class="flex gap-3">
+    <div class="w-6 flex-shrink-0 mt-0.5 text-slate-500 text-sm"><i class="bi bi-${icon}"></i></div>
+    <div><div class="text-xs text-slate-500 uppercase tracking-wider mb-0.5">${label}</div>
+    <div class="text-sm text-slate-200 ${cls}">${val}</div></div>
+  </div>`;
+}
+
+// ── HELPERS ──────────────────────────────────────────────────
+function esc(str) {
+  return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function openModal(id)  {
+  document.getElementById(id).classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('show');
+  document.body.style.overflow = '';
+}
+
+// Close modal clicking outside
+document.querySelectorAll('.modal-overlay').forEach(el => {
+  el.addEventListener('click', e => { if (e.target === el) closeModal(el.id); });
+});
+
+function showToast(msg, type='success') {
+  const t    = document.getElementById('toast');
+  const icon = document.getElementById('toast-icon');
+  const m    = document.getElementById('toast-msg');
+  icon.className = type === 'success'
+    ? 'bi bi-check-circle-fill text-green-400'
+    : 'bi bi-exclamation-circle-fill text-red-400';
+  m.textContent = msg;
+  t.style.opacity = '1';
+  t.style.transform = 'translateX(-50%) translateY(0)';
+  setTimeout(() => {
+    t.style.opacity = '0';
+    t.style.transform = 'translateX(-50%) translateY(10px)';
+  }, 3500);
+}
+
+async function callAPI(data) {
+  if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes('GANTI_')) {
+    // Mode demo: kembalikan sukses palsu supaya UI bisa ditest
+    console.warn('⚠️ APPS_SCRIPT_URL belum dikonfigurasi - mode DEMO');
+    return { success: true, id: 'DEMO-' + Date.now(), data: [], stats: {
+      daily:3, weekly:12, monthly:45, yearly:120,
+      total: 45, selesai: 38, pending: 7,
+      avgRating: 4.3, ratingCount: 30, pctSelesai: 84.4,
+      peakHour: '9:00 - 10:00',
+      hourCount: [0,0,0,0,0,0,0,2,5,8,6,4,7,5,3,4,2,1,0,0,0,0,0,0],
+      keperluan: { 'Kampus Berdampak': 20, 'SITAMPAN': 15, 'SIGA-8': 10 }
+    }};
+  }
+
+  const res  = await fetch(APPS_SCRIPT_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify(data)
+  });
+
+  // Karena no-cors, gunakan GET untuk membaca
+  const url  = APPS_SCRIPT_URL + '?' + new URLSearchParams({ action: data.action, ...data });
+  const res2 = await fetch(url);
+  return await res2.json();
+}
+
+// Override callAPI untuk CORS yang benar dengan Apps Script
+(function() {
+  const orig = window.callAPI;
+  window.callAPI = async function(data) {
+    if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes('GANTI_')) return orig(data);
+    const url = APPS_SCRIPT_URL + '?' + new URLSearchParams(data);
+    try {
+      const res = await fetch(url);
+      return await res.json();
+    } catch(e) {
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      return await res.json();
+    }
+  };
+})();
+</script>
+</body>
+</html>
